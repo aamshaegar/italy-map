@@ -1,0 +1,31 @@
+# Publishes the package on GitHub Packages when a version tag is pushed:
+#   npm version patch && git push --follow-tags
+# GitHub Packages needs the owner in the name, so there it is @<owner>/italy-map.
+# The name in the repository (and on npmjs.com) stays italy-map.
+name: GitHub package
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: "@${{ github.repository_owner }}"
+      - name: Check that the tag matches package.json
+        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+      - run: npm ci
+      - run: npm pkg set name="@${GITHUB_REPOSITORY_OWNER}/italy-map"
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

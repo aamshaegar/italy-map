@@ -6,7 +6,7 @@ popups, colours, label language, map data services and even the outline.
 
 **[Try it in your browser](https://aamshaegar.github.io/italy-map/)**: change the options, add markers and copy the code.
 
-![The demo: options on the left, and the antique-style map of Italy with three sample markers](docs/map.jpg)
+![The demo: options on the left, and the antique-style map of Italy with three sample markers](https://raw.githubusercontent.com/aamshaegar/italy-map/main/docs/map.jpg)
 
 ## Run the demo
 
@@ -20,7 +20,24 @@ npm start         # http://localhost:4173
 ## Install
 
 ```bash
-npm install github:aamshaegar/italy-map maplibre-gl
+npm install italy-map maplibre-gl
+```
+
+### From GitHub Packages
+
+The same package is also on GitHub Packages, as `@aamshaegar/italy-map`. GitHub asks for a token even for public
+packages: create a personal access token (classic) with the `read:packages` scope and put it in the
+`GITHUB_TOKEN` environment variable. Never commit the token itself. Then add this `.npmrc` to your project:
+
+```ini
+@aamshaegar:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+Install it under the name `italy-map`, so the examples below work unchanged:
+
+```bash
+npm install italy-map@npm:@aamshaegar/italy-map maplibre-gl
 ```
 
 ## Plain JavaScript
@@ -107,6 +124,9 @@ Pass its `outline`, `bounds` and `maxBounds`. Outlines that cross the 180° meri
 | `npm run build` | Builds the package in `dist/` |
 | `npm run build:demo` | Builds the demo site in `site/`. GitHub Actions publishes it on GitHub Pages at every push to `main` |
 | `npm pack` | Builds it and creates the `.tgz` file that npm would publish |
+
+To publish a new version on GitHub Packages, run `npm version patch` and then `git push --follow-tags`:
+GitHub Actions does the rest. On npmjs.com, run `npm publish`.
 
 ## Data and credits
 
