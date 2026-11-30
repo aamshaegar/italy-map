@@ -4,36 +4,46 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Italy map</title>
+    <meta name="description" content="Try the antique-style interactive map of Italy in your browser.">
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="../node_modules/maplibre-gl/dist/maplibre-gl.css">
-    <link rel="stylesheet" href="../src/italy-map.css">
-    <style>
-        body { margin: 0; padding: 16px; background: #15110c; font-family: sans-serif; }
-        #map { height: calc(100vh - 32px); border-radius: 16px; }
-    </style>
-    <script type="importmap">
-        { "imports": { "maplibre-gl": "../node_modules/maplibre-gl/dist/maplibre-gl.mjs" } }
-    </script>
+    <!-- relative addresses: GitHub Pages serves the site from a subfolder -->
+    <link rel="stylesheet" href="build/main.css">
 </head>
 <body>
-    <div id="map"></div>
-    <script type="module">
-        import { createItalyMap } from "../src/createItalyMap.js";
-
-        const outline = await (await fetch("../data/italy-outline.json")).json();
-        const italyMap = createItalyMap(document.getElementById("map"), {
-            outline,
-            language: "en",
-            workerUrl: new URL("../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href,
-            markers: [
-                { id: 1, label: "Point A", description: "A sample marker.", color: "#3e5a4a", coordinates: [9.19, 45.46] },
-                { id: 2, label: "Point B", description: "Another sample marker.", coordinates: [12.5, 41.9] },
-                { id: 3, label: "Point C", color: "royalblue", coordinates: [13.36, 38.12] },
-            ],
-            onSelect: (id) => console.log("selected", id),
-        });
-        italyMap.map.once("idle", () => { document.title = "Italy map: ready"; });
-        window.italyMap = italyMap;     // to try the API in the browser console
-    </script>
+    <main>
+        <form id="controls">
+            <h1>Italy map</h1>
+            <p>Change the options, or click the map to add a marker.</p>
+            <label>Language
+                <select name="language">
+                    <option value="en">English</option>
+                    <option value="it">Italiano</option>
+                    <option value="de">Deutsch</option>
+                    <option value="">Local names</option>
+                </select>
+            </label>
+            <label>Colours
+                <select name="theme">
+                    <option value="parchment">Parchment</option>
+                    <option value="blue">Blue</option>
+                    <option value="green">Green</option>
+                </select>
+            </label>
+            <label class="check"><input type="checkbox" name="mask" checked> Cover the area outside Italy</label>
+            <label class="check"><input type="checkbox" name="relief" checked> Relief</label>
+            <label class="check"><input type="checkbox" name="paper" checked> Paper texture</label>
+            <label class="check"><input type="checkbox" name="add" checked> Click to add markers</label>
+            <label>Name of the next marker
+                <input type="text" name="label" maxlength="40" placeholder="My place">
+            </label>
+            <button type="button" id="reset-button">Reset</button>
+            <h2>Code</h2>
+            <pre tabindex="0"><code id="code"></code></pre>
+            <button type="button" id="copy">Copy code</button>
+            <a href="https://github.com/aamshaegar/italy-map">GitHub</a>
+        </form>
+        <div id="map"></div>
+    </main>
+    <script type="module" src="build/main.js"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 // Interactive map for any web page, with or without a framework. Browser only. See the README.
 
 import * as maplibregl from "maplibre-gl";
+import italyOutline from "../data/italy-outline.json";
 import { DEFAULT_BOUNDS, DEFAULT_MAX_BOUNDS, DEFAULT_MAX_ZOOM, DEFAULT_MIN_ZOOM } from "./config.js";
 import { toFeatureCollection } from "./geojson.js";
 import { IMAGE_PIXEL_RATIO, makeImage } from "./images.js";
@@ -24,7 +25,7 @@ function defaultPopup({ label, description }) {
 }
 
 export function createItalyMap(container, {
-    outline = null, mask = true, theme = {}, language = null, sources = {},
+    outline = italyOutline, mask = true, theme = {}, language = null, sources = {},
     bounds = DEFAULT_BOUNDS, maxBounds = DEFAULT_MAX_BOUNDS, minZoom = DEFAULT_MIN_ZOOM, maxZoom = DEFAULT_MAX_ZOOM,
     padding = 24, markers = [], cluster = true, paper = true, renderPopup = defaultPopup,
     onSelect, onViewChange, onLoad, onError, workerUrl, mapOptions = {},

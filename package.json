@@ -2,34 +2,67 @@
   "name": "italy-map",
   "version": "0.1.0",
   "description": "Customizable antique-style interactive map of Italy, built on MapLibre GL",
-  "private": true,
-  "type": "module",
-  "exports": {
-    ".": "./src/createItalyMap.js",
-    "./react": "./src/ItalyMap.jsx",
-    "./compass": "./src/CompassRose.jsx",
-    "./style": "./src/style.js",
-    "./config": "./src/config.js",
-    "./styles.css": "./src/italy-map.css",
-    "./italy-outline.json": "./data/italy-outline.json"
+  "keywords": [
+    "italy",
+    "map",
+    "maplibre",
+    "geojson",
+    "react",
+    "antique",
+    "vintage"
+  ],
+  "homepage": "https://aamshaegar.github.io/italy-map/",
+  "bugs": "https://github.com/aamshaegar/italy-map/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aamshaegar/italy-map.git"
   },
+  "type": "module",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./types/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./compass": {
+      "types": "./types/compass.d.ts",
+      "default": "./dist/compass.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./italy-outline.json": "./dist/italy-outline.json",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
   "files": [
-    "src",
-    "data"
+    "dist",
+    "types"
   ],
   "scripts": {
-    "demo": "python3 -m http.server 4173 --bind 127.0.0.1"
+    "start": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "build:demo": "node scripts/build-demo.mjs",
+    "prepare": "npm run build"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "peerDependencies": {
     "maplibre-gl": "^6.19.0",
     "react": "^19.0.0"
   },
-  "devDependencies": {
-    "maplibre-gl": "6.19.0"
-  },
   "peerDependenciesMeta": {
     "react": {
       "optional": true
     }
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "maplibre-gl": "6.19.0"
   }
 }

@@ -4,20 +4,20 @@ A customizable, antique-style interactive map of Italy, built on [MapLibre GL](h
 Use it with plain JavaScript or any framework; a React component is included. You can replace the markers,
 popups, colours, label language, map data services and even the outline.
 
-![Antique-style map of Italy with three sample markers and an open popup](docs/map.jpg)
+**[Try it in your browser](https://aamshaegar.github.io/italy-map/)**: change the options, add markers and copy the code.
 
-## Demo
+![The demo: options on the left, and the antique-style map of Italy with three sample markers](docs/map.jpg)
 
-Needs Node.js and Python 3.
+## Run the demo
+
+Needs Node.js 20 or newer.
 
 ```bash
 npm install
-npm run demo      # http://localhost:4173/demo/
+npm start         # http://localhost:4173
 ```
 
 ## Install
-
-The package is not on npm. Install it from GitHub, together with MapLibre:
 
 ```bash
 npm install github:aamshaegar/italy-map maplibre-gl
@@ -25,25 +25,25 @@ npm install github:aamshaegar/italy-map maplibre-gl
 
 ## Plain JavaScript
 
-This example uses a bundler that supports CSS and JSON imports. `demo/index.html` works without one.
+With a bundler that supports CSS imports:
 
 ```js
 import "maplibre-gl/dist/maplibre-gl.css";
 import "italy-map/styles.css";
 import { createItalyMap } from "italy-map";
-import outline from "italy-map/italy-outline.json";
 
-const italyMap = createItalyMap(document.getElementById("map"), {   // the element needs a height
-    outline,
-    language: "en",
-    markers: [{ id: 1, label: "Rome", description: "Hello!", color: "#3e5a4a", coordinates: [12.5, 41.9] }],
-    onSelect: (id) => console.log(id),
+// the element needs a height
+createItalyMap(document.getElementById("map"), {
+    markers: [{ id: 1, label: "Rome", description: "Hello!", coordinates: [12.5, 41.9] }],
 });
 ```
 
-With some bundlers, MapLibre cannot find its web worker. If so, serve
-`maplibre-gl/dist/maplibre-gl-worker.mjs` from your site and pass its address as `workerUrl`.
-It must come from the installed MapLibre version.
+The map runs in the browser (it needs WebGL). In apps rendered on the server, create it in the browser only,
+with `await import("italy-map")`. The React component already does this.
+
+With some bundlers, MapLibre cannot find its web worker and the map stays empty. If so, copy
+`node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs` to your public files and pass its address as `workerUrl`.
+Copy it again whenever you update MapLibre.
 
 ## React
 
@@ -51,23 +51,21 @@ It must come from the installed MapLibre version.
 import "maplibre-gl/dist/maplibre-gl.css";
 import "italy-map/styles.css";
 import ItalyMap from "italy-map/react";
-import outline from "italy-map/italy-outline.json";
 
-<ItalyMap style={{ height: 600 }} outline={outline} markers={markers}
+<ItalyMap style={{ height: 600 }} markers={markers}
     selectedId={selectedId} onSelect={setSelectedId} onReady={(italyMap) => {}} />
 ```
 
 It takes the options below, plus `className`, `style`, `selectedId` and `onReady`. `markers`, `selectedId` and
 the callbacks can change at any time. The other options are read once: change `key` to recreate the map. Keep
 `markers` in state or `useMemo`, so the list is not rebuilt on every render.
-The component is JSX source, so your build must compile it (in Next.js: `transpilePackages: ["italy-map"]`).
 `italy-map/compass` is an optional decorative compass, also in React.
 
 ## Options
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `outline` | `null` | GeoJSON `Polygon` / `MultiPolygon` (geometry, `Feature` or `FeatureCollection`) to highlight |
+| `outline` | Italy | `null` for none, or GeoJSON `Polygon` / `MultiPolygon` (geometry, `Feature` or `FeatureCollection`) to highlight |
 | `mask` | `true` | Cover everything outside the outline |
 | `markers` | `[]` | `{ id, coordinates: [lng, lat], label?, description?, color? }`, plus any fields of your own. `id`: unique string or number |
 | `cluster` | `true` | Group nearby markers |
@@ -100,6 +98,15 @@ Pass its `outline`, `bounds` and `maxBounds`. Outlines that cross the 180° meri
 - `showPlace({ center, name?, bbox? })` and `clearPlace()`: a temporary pulsing dot
 - `destroy()`: removes the map
 - `map`: the MapLibre map, for everything else
+
+## Development
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Demo, rebuilt when a file changes (reload the page) |
+| `npm run build` | Builds the package in `dist/` |
+| `npm run build:demo` | Builds the demo site in `site/`. GitHub Actions publishes it on GitHub Pages at every push to `main` |
+| `npm pack` | Builds it and creates the `.tgz` file that npm would publish |
 
 ## Data and credits
 

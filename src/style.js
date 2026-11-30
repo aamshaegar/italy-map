@@ -36,6 +36,9 @@ export const DEFAULT_THEME = {
     clusterText: "#f6e7c4",
 };
 
+// places this close to the outline count as inside it
+const COAST_METERS = 5000;
+
 const FONT = ["Noto Sans Regular"];
 const FONT_BOLD = ["Noto Sans Bold"];
 const FONT_ITALIC = ["Noto Sans Italic"];
@@ -71,6 +74,33 @@ export function createStyle({ outline = null, mask = true, theme = {}, language 
     const src = { ...DEFAULT_SOURCES, ...sources };
     const shape = outline ? normalizeOutline(outline) : null;
     const name = language ? ["coalesce", ["get", `name:${language}`], ["get", "name"]] : ["get", "name"];
+
+    const placeLabels = [
+        {
+            id: "label-villages", type: "symbol", source: "osm", "source-layer": "place", minzoom: 11,
+            filter: ["in", ["get", "class"], ["literal", ["village", "hamlet", "suburb"]]],
+            layout: { "text-field": name, "text-font": FONT_ITALIC, "text-size": 12 },
+            paint: { "text-color": c.accent, "text-halo-color": c.land, "text-halo-width": 1.4 },
+        },
+        {
+            id: "label-towns", type: "symbol", source: "osm", "source-layer": "place", minzoom: 8,
+            filter: ["==", ["get", "class"], "town"],
+            layout: { "text-field": name, "text-font": FONT, "text-size": ["interpolate", ["linear"], ["zoom"], 8, 11, 14, 15] },
+            paint: { "text-color": c.ink, "text-halo-color": c.land, "text-halo-width": 1.5 },
+        },
+        {
+            // far out only the big cities (rank 1-3), then all of them
+            id: "label-cities", type: "symbol", source: "osm", "source-layer": "place", minzoom: 4,
+            filter: ["all", ["==", ["get", "class"], "city"],
+                ["any", [">=", ["zoom"], 6.5], ["<=", ["coalesce", ["get", "rank"], 99], 3]]],
+            layout: {
+                "text-field": name, "text-font": FONT_BOLD, "text-letter-spacing": 0.04,
+                "text-size": ["interpolate", ["linear"], ["zoom"], 5, ["case", ["<=", ["get", "rank"], 3], 13, 11], 10, 18],
+                "symbol-sort-key": ["get", "rank"],
+            },
+            paint: { "text-color": c.ink, "text-halo-color": c.land, "text-halo-width": 1.8 },
+        },
+    ];
 
     return {
         version: 8,
@@ -195,31 +225,8 @@ export function createStyle({ outline = null, mask = true, theme = {}, language 
                 paint: { "fill-color": c.building, "fill-outline-color": c.buildingLine, "fill-opacity": 0.75 },
             },
 
-            // ---------- labels of places (under the paper: the mask covers the ones outside) ----------
-            {
-                id: "label-villages", type: "symbol", source: "osm", "source-layer": "place", minzoom: 11,
-                filter: ["in", ["get", "class"], ["literal", ["village", "hamlet", "suburb"]]],
-                layout: { "text-field": name, "text-font": FONT_ITALIC, "text-size": 12 },
-                paint: { "text-color": c.accent, "text-halo-color": c.land, "text-halo-width": 1.4 },
-            },
-            {
-                id: "label-towns", type: "symbol", source: "osm", "source-layer": "place", minzoom: 8,
-                filter: ["==", ["get", "class"], "town"],
-                layout: { "text-field": name, "text-font": FONT, "text-size": ["interpolate", ["linear"], ["zoom"], 8, 11, 14, 15] },
-                paint: { "text-color": c.ink, "text-halo-color": c.land, "text-halo-width": 1.5 },
-            },
-            {
-                // far out only the big cities (rank 1-3), then all of them
-                id: "label-cities", type: "symbol", source: "osm", "source-layer": "place", minzoom: 4,
-                filter: ["all", ["==", ["get", "class"], "city"],
-                    ["any", [">=", ["zoom"], 6.5], ["<=", ["coalesce", ["get", "rank"], 99], 3]]],
-                layout: {
-                    "text-field": name, "text-font": FONT_BOLD, "text-letter-spacing": 0.04,
-                    "text-size": ["interpolate", ["linear"], ["zoom"], 5, ["case", ["<=", ["get", "rank"], 3], 13, 11], 10, 18],
-                    "symbol-sort-key": ["get", "rank"],
-                },
-                paint: { "text-color": c.ink, "text-halo-color": c.land, "text-halo-width": 1.8 },
-            },
+            // ---------- labels of places (the mask covers the ones outside) ----------
+            ...placeLabels,
 
             // ---------- the paper over the rest of the world ----------
             ...(shape && mask ? [
@@ -248,6 +255,14 @@ export function createStyle({ outline = null, mask = true, theme = {}, language 
                     paint: { "line-color": c.ink, "line-width": ["interpolate", ["linear"], ["zoom"], 4, 1, 10, 1.8] },
                 },
             ] : []),
+
+            // cities and towns of the outline again, over the mask: without this, the names on the coast
+            // are cut where they cross it. MapLibre hides the copy underneath (they collide).
+            // The outline is simplified, so some coastal cities fall just outside it: hence the distance.
+            ...(shape && mask ? placeLabels.filter(({ id }) => id !== "label-villages").map((layer) => ({
+                ...layer, id: `${layer.id}-inside`,
+                filter: ["all", layer.filter, ["any", ["within", shape], ["<", ["distance", shape], COAST_METERS]]],
+            })) : []),
 
             // ---------- labels drawn over the paper: regions, seas, peaks ----------
             {
