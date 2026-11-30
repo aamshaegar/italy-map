@@ -4,6 +4,8 @@ A customizable, antique-style interactive map of Italy, built on [MapLibre GL](h
 Use it with plain JavaScript or any framework; a React component is included. You can replace the markers,
 popups, colours, label language, map data services and even the outline.
 
+![Antique-style map of Italy with three sample markers and an open popup](docs/map.jpg)
+
 ## Demo
 
 Needs Node.js and Python 3.
