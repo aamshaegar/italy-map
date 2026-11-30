@@ -1,0 +1,148 @@
+/* Load after maplibre-gl.css. The container needs a height. Change the look of the page elements
+   with these variables; the colours of the map itself are in the `theme` option. */
+:where(.italy-map) {
+    --italy-map-paper: #ecdcb4;
+    --italy-map-popup: #f1e4c3;
+    --italy-map-ink: #3b2412;
+    --italy-map-line: #5e4124;
+    --italy-map-accent: #7d0c0c;
+    --italy-map-title-font: Georgia, serif;
+}
+
+.italy-map {
+    position: relative;
+    overflow: hidden;
+}
+
+.italy-map-canvas {
+    width: 100%;
+    height: 100%;
+}
+
+.italy-map-paper {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.italy-map {
+    background: var(--italy-map-paper);               /* parchment while the tiles load */
+    box-shadow: 0 0 0 4px rgb(20 15 10 / 0.9), 0 0 0 5px rgb(217 184 134 / 0.35), 0 20px 50px -15px rgb(0 0 0 / 0.8);
+}
+
+/* paper over the map: grain (multiply, so it darkens like ink on paper) + burnt edges */
+.italy-map-paper {
+    background-image:
+        radial-gradient(ellipse at center, transparent 55%, rgb(92 58 24 / 0.35) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.16 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    box-shadow: inset 0 0 40px rgb(60 35 12 / 0.45), inset 0 0 3px rgb(60 35 12 / 0.6);
+    mix-blend-mode: multiply;
+}
+
+.italy-map-popup-title {
+    margin-top: 0.3rem;
+    font-family: var(--italy-map-title-font);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--italy-map-ink);
+}
+
+.italy-map-popup-text {
+    margin-top: 0.5rem;
+    font-size: 0.88rem;
+    line-height: 1.45;
+}
+
+/* place found with the search: a red ring that pulses */
+.italy-map-place {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--italy-map-accent);
+    border: 3px solid var(--italy-map-popup);
+    box-shadow: 0 0 0 1.5px #2a1a08, 0 2px 6px rgb(0 0 0 / 0.5);
+}
+
+.italy-map-place::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+    border-radius: 50%;
+    border: 2px solid var(--italy-map-accent);
+    animation: italy-map-ring 1.8s ease-out infinite;
+    pointer-events: none;
+}
+
+.italy-map .maplibregl-canvas {
+    outline: none;
+}
+
+/* zoom buttons and attribution on parchment */
+.italy-map .maplibregl-ctrl-group {
+    background: var(--italy-map-paper);
+    border: 1px solid var(--italy-map-ink);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+}
+
+.italy-map .maplibregl-ctrl-group button + button {
+    border-top-color: var(--italy-map-ink);
+}
+
+.italy-map .maplibregl-ctrl.maplibregl-ctrl-attrib,
+.italy-map .maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact {
+    background: rgb(236 220 180 / 0.9);
+    color: var(--italy-map-ink);
+    box-shadow: 0 0 0 1px rgb(59 36 18 / 0.5);
+}
+
+.italy-map .maplibregl-ctrl-attrib a {
+    color: var(--italy-map-line);
+}
+
+.italy-map .maplibregl-ctrl-scale {
+    background: rgb(236 220 180 / 0.8);
+    border-color: var(--italy-map-ink);
+    color: var(--italy-map-ink);
+}
+
+/* popup: a small parchment card */
+.italy-map-popup .maplibregl-popup-content {
+    padding: 0.9rem 1rem 0.95rem;
+    border: 1px solid var(--italy-map-line);
+    border-radius: 0.6rem;
+    background: var(--italy-map-popup);
+    color: var(--italy-map-ink);
+    box-shadow: 0 12px 30px rgb(0 0 0 / 0.45);
+}
+
+.italy-map-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+    border-top-color: var(--italy-map-line);
+}
+
+.italy-map-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip {
+    border-bottom-color: var(--italy-map-line);
+}
+
+.italy-map-popup .maplibregl-popup-close-button {
+    top: 0.3rem;
+    right: 0.35rem;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 0.35rem;
+    color: var(--italy-map-line);
+    font-size: 1.2rem;
+}
+
+.italy-map-popup .maplibregl-popup-close-button:hover {
+    background: rgb(94 65 36 / 0.12);
+}
+
+@keyframes italy-map-ring {
+    0%   { opacity: 0.9; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.18); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .italy-map-place::after { animation: none; }
+}

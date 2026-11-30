@@ -1,0 +1,35 @@
+{
+  "name": "italy-map",
+  "version": "0.1.0",
+  "description": "Customizable antique-style interactive map of Italy, built on MapLibre GL",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/createItalyMap.js",
+    "./react": "./src/ItalyMap.jsx",
+    "./compass": "./src/CompassRose.jsx",
+    "./style": "./src/style.js",
+    "./config": "./src/config.js",
+    "./styles.css": "./src/italy-map.css",
+    "./italy-outline.json": "./data/italy-outline.json"
+  },
+  "files": [
+    "src",
+    "data"
+  ],
+  "scripts": {
+    "demo": "python3 -m http.server 4173 --bind 127.0.0.1"
+  },
+  "peerDependencies": {
+    "maplibre-gl": "^6.19.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "maplibre-gl": "6.19.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
+}
