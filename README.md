@@ -117,3 +117,7 @@ Pass its `outline`, `bounds` and `maxBounds`. Outlines that cross the 180° meri
 
 These services are used online while the map is open. Keep their credits visible; if you change `sources`,
 update the credits too.
+
+## License
+
+[MIT](LICENSE) for the code. Map data and services keep their own terms: see the credits above.

@@ -11,6 +11,7 @@
     "antique",
     "vintage"
   ],
+  "license": "MIT",
   "homepage": "https://aamshaegar.github.io/italy-map/",
   "bugs": "https://github.com/aamshaegar/italy-map/issues",
   "repository": {
